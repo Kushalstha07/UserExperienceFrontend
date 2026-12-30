@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import StaffLayout from "./components/StaffLayout";
+import { StaffProvider } from "./staff-context";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
 import ContractDetail from "./pages/ContractDetail";
@@ -9,6 +11,13 @@ import BudgetMap from "./pages/BudgetMap";
 import WardExplorer from "./pages/WardExplorer";
 import StaffLogin from "./pages/StaffLogin";
 import NotFound from "./pages/NotFound";
+import DashboardPage from "./pages/staff/DashboardPage";
+import StaffContracts from "./pages/staff/StaffContracts";
+import StaffMeasurements from "./pages/staff/StaffMeasurements";
+import StaffBills from "./pages/staff/StaffBills";
+import StaffDocuments from "./pages/staff/StaffDocuments";
+import StaffQuestions from "./pages/staff/StaffQuestions";
+import StaffPublished from "./pages/staff/StaffPublished";
 import ContractorLogin from "./pages/ContractorLogin";
 import AskOffice from "./pages/AskOffice";
 import Hearings from "./pages/Hearings";
@@ -33,6 +42,17 @@ export default function App() {
     <>
       <ScrollToTop />
       <Routes>
+        <Route element={<StaffProvider><StaffLayout /></StaffProvider>}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/staff/contracts" element={<StaffContracts />} />
+          <Route path="/staff/measurements" element={<StaffMeasurements />} />
+          <Route path="/staff/bills" element={<StaffBills />} />
+          <Route path="/staff/documents" element={<StaffDocuments />} />
+          <Route path="/staff/questions" element={<StaffQuestions />} />
+          <Route path="/staff/published" element={<StaffPublished />} />
+        </Route>
+
+
         <Route
           path="/*"
           element={

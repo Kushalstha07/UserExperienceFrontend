@@ -29,8 +29,18 @@ export function clearToken(): void {
   try {
     sessionStorage.removeItem("ct-token");
     sessionStorage.removeItem("ct-staff");
+    sessionStorage.removeItem("ct-contractor");
   } catch {
     /* ignore */
+  }
+}
+
+/** A request the server rejected, carrying the server's plain-language reason. */
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
   }
 }
 
@@ -44,7 +54,22 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
       ...(init.headers ?? {}),
     },
   });
-  if (!res.ok) throw new Error(`API ${res.status} ${path}`);
+  if (res.status === 401 && token) {
+    // The session is missing or has expired. End it here so the workspace sends
+    // the user back to sign-in instead of silently showing stale demo data.
+    clearToken();
+    window.dispatchEvent(new Event("ct-session-expired"));
+  }
+  if (!res.ok) {
+    let reason = `The server could not complete this request (${res.status}).`;
+    try {
+      const body = (await res.json()) as { error?: string };
+      if (body?.error) reason = body.error;
+    } catch {
+      /* keep the default reason */
+    }
+    throw new ApiError(res.status, reason);
+  }
   return (await res.json()) as T;
 }
 
@@ -206,33 +231,42 @@ export async function fetchMeasurements(): Promise<RecentMeasurement[] | null> {
   }
 }
 
-export function postPublished(entry: PublishedEntry): void {
-  void req("/staff/published", { method: "POST", body: JSON.stringify(entry) }).catch(() => {});
+/**
+ * Send a write to the API and report whether it was saved. On failure the
+ * workspace is told (with the server's reason) so nobody is told "published"
+ * when nothing was — except for an expired session, which redirects instead.
+ */
+async function send(path: string, method: string, body: unknown): Promise<boolean> {
+  try {
+    await req(path, { method, body: JSON.stringify(body) });
+    return true;
+  } catch (err) {
+    if (!(err instanceof ApiError && err.status === 401)) {
+      const detail = err instanceof ApiError ? err.message : "Couldn't reach the server — your change was not saved.";
+      window.dispatchEvent(new CustomEvent<string>("ct-api-error", { detail }));
+    }
+    return false;
+  }
 }
 
-export function postReply(id: string, reply: string): void {
-  void req(`/staff/questions/${encodeURIComponent(id)}/reply`, {
-    method: "POST",
-    body: JSON.stringify({ reply }),
-  }).catch(() => {});
+export function postPublished(entry: PublishedEntry): Promise<boolean> {
+  return send("/staff/published", "POST", entry);
+}
+
+export function postReply(id: string, reply: string): Promise<boolean> {
+  return send(`/staff/questions/${encodeURIComponent(id)}/reply`, "POST", { reply });
 }
 
 export function billSlug(code: string, bill: string): string {
   return `${code.toLowerCase().replaceAll("/", "-")}-${bill.toLowerCase()}`;
 }
 
-export function postVerifyBill(code: string, bill: string, voucher: string): void {
-  void req(`/staff/bills/${billSlug(code, bill)}/verify`, {
-    method: "POST",
-    body: JSON.stringify({ voucher, confirmed: true }),
-  }).catch(() => {});
+export function postVerifyBill(code: string, bill: string, voucher: string): Promise<boolean> {
+  return send(`/staff/bills/${billSlug(code, bill)}/verify`, "POST", { voucher, confirmed: true });
 }
 
-export function patchDocument(id: string, visibility: "PUBLIC" | "DRAFT"): void {
-  void req(`/staff/documents/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    body: JSON.stringify({ visibility }),
-  }).catch(() => {});
+export function patchDocument(id: string, visibility: "PUBLIC" | "DRAFT"): Promise<boolean> {
+  return send(`/staff/documents/${encodeURIComponent(id)}`, "PATCH", { visibility });
 }
 
 export function postMeasurement(payload: {
@@ -241,8 +275,48 @@ export function postMeasurement(payload: {
   amountRs: number;
   status: string;
   items: { name: string; unit: string; qty: number; rateRs: number }[];
-}): void {
-  void req("/staff/measurements", { method: "POST", body: JSON.stringify(payload) }).catch(() => {});
+}): Promise<boolean> {
+  return send("/staff/measurements", "POST", payload);
+}
+
+/* --------------------------- public read model --------------------------- */
+
+// What the ward office has published: the updates log and answered questions.
+// Citizen pages read these so a payment or reply is visible as soon as it is made.
+export interface PublicAnswer {
+  id: string;
+  contractCode: string;
+  question: string;
+  reply: string;
+  askedDate: string;
+  answeredInfo?: string;
+}
+
+export async function fetchPublicUpdates(contractCode?: string): Promise<{ log: PublishedEntry[]; answered: PublicAnswer[] } | null> {
+  try {
+    return await req(`/updates${contractCode ? `?contract=${encodeURIComponent(contractCode)}` : ""}`);
+  } catch {
+    return null;
+  }
+}
+
+export interface PublicDocument {
+  id: string;
+  title: string;
+  code: string;
+  contractLabel: string;
+  kind: string;
+  meta: string;
+  addedDate: string;
+  pages: string;
+}
+
+export async function fetchPublicDocuments(): Promise<PublicDocument[] | null> {
+  try {
+    return await req<PublicDocument[]>("/documents");
+  } catch {
+    return null;
+  }
 }
 
 /* ---------------------------- contractor API ---------------------------- */
@@ -358,14 +432,25 @@ export async function postContractorProgress(payload: {
   }
 }
 
+export type ClaimResult =
+  | { ok: true; claimedRs: number; retentionRs: number; netRs: number }
+  | { ok: false; reason: "offline" | "rejected"; message: string };
+
 export async function postContractorBillClaim(payload: {
   items: { name: string; unit: string; qty: number; rateRs: number }[];
   note?: string;
-}): Promise<{ claimedRs: number; retentionRs: number; netRs: number } | null> {
+}): Promise<ClaimResult> {
   try {
-    return await req("/contractor/bills/rb-4/claim", { method: "POST", body: JSON.stringify(payload) });
-  } catch {
-    return null;
+    const r = await req<{ claimedRs: number; retentionRs: number; netRs: number }>("/contractor/bills/rb-4/claim", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    return { ok: true, ...r };
+  } catch (err) {
+    // Rejected by the ward office (e.g. a bill that is already paid) is not the
+    // same as the server being unreachable — the contractor is told which.
+    if (err instanceof ApiError) return { ok: false, reason: "rejected", message: err.message };
+    return { ok: false, reason: "offline", message: "" };
   }
 }
 

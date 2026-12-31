@@ -28,7 +28,7 @@ export const WARD7_OFFICE = {
   secretary: "R. Shrestha",
   openContracts: 13,
   allocatedLabel: "Rs 14,20,00,000 allocated",
-  spentLabel: "73% disbursed",
+  spentLabel: "73% paid",
 };
 
 /** Known former VDC / tole names mapped to their present ward (demo lookup data). */

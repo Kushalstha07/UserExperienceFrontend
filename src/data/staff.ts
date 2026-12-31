@@ -50,7 +50,7 @@ export const DASHBOARD_QUEUE: QueueItem[] = [
     id: "q-w11-comp",
     codeLine: "SBM/2080/W11-007 · COMPLETION",
     title: "Completion report ready to publish",
-    detail: "School block rebuild · 96% disbursed",
+    detail: "School block rebuild · 96% paid",
     dueLabel: "2082-02-13",
     dueKind: "date",
     actionLabel: "Publish →",

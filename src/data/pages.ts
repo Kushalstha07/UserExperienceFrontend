@@ -65,7 +65,7 @@ export function downloadTextCsv(filename: string, head: string, lines: string[])
 }
 
 export function downloadContractsCsv() {
-  const head = "Contract,Works,Local level,Ward,Province,District,Contractor,Approved (Rs),Disbursed %,Due,Status";
+  const head = "Contract,Works,Local level,Ward,Province,District,Contractor,Approved (Rs),Paid %,Due,Status";
   const lines = CONTRACTS.map((c) => {
     const p = palikaById(c.palikaId)!;
     const prov = provinceById(p.provinceId)!;

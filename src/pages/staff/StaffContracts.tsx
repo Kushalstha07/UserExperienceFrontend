@@ -114,7 +114,7 @@ export default function StaffContracts() {
             <col style={{ width: "12%" }} /><col style={{ width: "9%" }} /><col style={{ width: "8%" }} /><col style={{ width: "19%" }} />
           </colgroup>
           <thead>
-            <tr><th>Contract</th><th>Works</th><th>Ward</th><th>Contractor</th><th>Approved</th><th>Disbursed</th><th>Due</th><th style={{ textAlign: "right" }}>Next action</th></tr>
+            <tr><th>Contract</th><th>Works</th><th>Ward</th><th>Contractor</th><th>Approved</th><th>Paid</th><th>Due</th><th style={{ textAlign: "right" }}>Next action</th></tr>
           </thead>
           <tbody>
             {rows.map((c) => {

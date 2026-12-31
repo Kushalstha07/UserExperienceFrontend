@@ -4,6 +4,7 @@ import { CONTRACTS } from "../../data/contracts";
 import { palikaById } from "../../data/palikas";
 import { useStaff } from "../../staff-context";
 import { TODAY } from "../../data/staff";
+import { statusLabel } from "../../lib/format";
 
 export default function StaffQuestions() {
   const { questions, answerQuestion } = useStaff();
@@ -68,7 +69,7 @@ export default function StaffQuestions() {
                 style={{ width: "100%", textAlign: "left", background: "none", border: 0, borderBottom: "1px solid var(--line)", cursor: "pointer", fontFamily: "var(--sans)", display: "block" }}
               >
                 <span style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
-                  <span className="q-code">{item.id} · Ward {item.ward} · {item.status}</span>
+                  <span className="q-code">{item.id} · Ward {item.ward} · {statusLabel(item.status)}</span>
                   <span className="mono" style={{ fontSize: 11, color: item.status === "OPEN" && item.dueKind !== "date" ? "var(--amber)" : "var(--muted)" }}>
                     {item.askedDate}
                   </span>
@@ -85,7 +86,7 @@ export default function StaffQuestions() {
 
         {q ? (
           <form className="panel act" onSubmit={onPublish}>
-            <p className="panel-heading">{q.id} · Ward {q.ward} · {q.status}</p>
+            <p className="panel-heading">{q.id} · Ward {q.ward} · {statusLabel(q.status)}</p>
             <h2 className="display" style={{ fontSize: 24, lineHeight: 1.25 }}>{q.question}</h2>
             <p className="mono" style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)", marginTop: 10 }}>
               Asked by {q.askedBy} · {q.askedDate}

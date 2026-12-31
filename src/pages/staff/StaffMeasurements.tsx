@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { MEASUREMENT_BILLS, TODAY, type BillQueueItem, type MeasurementBill } from "../../data/staff";
 import { useStaff } from "../../staff-context";
-import { formatRs } from "../../lib/format";
+import { formatRs, statusLabel } from "../../lib/format";
 
 type WaitingBill = MeasurementBill & { live: BillQueueItem };
 
@@ -219,7 +219,7 @@ export default function StaffMeasurements() {
                   <td className="mono-cell">{formatRs(m.amountRs)}</td>
                   <td>{m.enteredBy}</td>
                   <td>
-                    <span className={`status${m.status === "DRAFT" ? " status-neutral" : ""}`}>{m.status}</span>
+                    <span className={`status${m.status === "DRAFT" ? " status-neutral" : ""}`}>{statusLabel(m.status)}</span>
                   </td>
                 </tr>
               ))}

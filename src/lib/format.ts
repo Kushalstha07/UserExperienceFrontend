@@ -32,3 +32,26 @@ const PHOTO_FILES: Record<string, string> = {
 export function photoSrc(photo: string): string {
   return `/images/${PHOTO_FILES[photo] ?? photo}.jpg`;
 }
+
+/** Plain words for the status codes kept in the data, so no page prints "UNDER MEASUREMENT". */
+const STATUS_WORDS: Record<string, string> = {
+  PAID: "Paid",
+  VERIFIED: "Verified",
+  "UNDER MEASUREMENT": "Being measured",
+  "WITH ENGINEER": "With the engineer",
+  DRAFT: "Draft",
+  OPEN: "Open",
+  ANSWERED: "Answered",
+  PUBLISHED: "Published",
+  CLOSED: "Closed",
+  SUBMITTED: "Submitted",
+  OVERDUE: "Overdue",
+  ONGOING: "Ongoing",
+  BEHIND: "Behind schedule",
+  COMPLETED: "Completed",
+};
+
+/** A status code as a person would say it. Unknown codes fall back to title case. */
+export function statusLabel(status: string): string {
+  return STATUS_WORDS[status] ?? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+}

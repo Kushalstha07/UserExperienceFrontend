@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import StaffLayout from "./components/StaffLayout";
+import ContractorLayout from "./components/ContractorLayout";
 import { StaffProvider } from "./staff-context";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
@@ -28,6 +29,13 @@ import PalikaBudget from "./pages/PalikaBudget";
 import CompareContracts from "./pages/CompareContracts";
 import ContractUpdates from "./pages/ContractUpdates";
 import Documents from "./pages/Documents";
+import ContractorDashboard from "./pages/contractor/ContractorDashboard";
+import MyContracts from "./pages/contractor/MyContracts";
+import SubmitProgress from "./pages/contractor/SubmitProgress";
+import SubmitBill from "./pages/contractor/SubmitBill";
+import ContractorPayments from "./pages/contractor/ContractorPayments";
+import EngineerQueries from "./pages/contractor/EngineerQueries";
+import CompanyProfile from "./pages/contractor/CompanyProfile";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -52,6 +60,15 @@ export default function App() {
           <Route path="/staff/published" element={<StaffPublished />} />
         </Route>
 
+        <Route element={<ContractorLayout />}>
+          <Route path="/contractor" element={<ContractorDashboard />} />
+          <Route path="/contractor/contracts" element={<MyContracts />} />
+          <Route path="/contractor/progress" element={<SubmitProgress />} />
+          <Route path="/contractor/bills" element={<SubmitBill />} />
+          <Route path="/contractor/payments" element={<ContractorPayments />} />
+          <Route path="/contractor/queries" element={<EngineerQueries />} />
+          <Route path="/contractor/profile" element={<CompanyProfile />} />
+        </Route>
 
         <Route
           path="/*"

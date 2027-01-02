@@ -5,13 +5,14 @@ import { PALIKAS, palikaById, palikaShort } from "../data/palikas";
 import { PROVINCES, provinceById, NATIONAL } from "../data/provinces";
 import { formatCount, formatRs, photoSrc } from "../lib/format";
 import type { Contract } from "../data/types";
+import StatTile from "../components/StatTile";
 import { fetchContracts } from "../lib/api";
 
 const PAGE_SIZE = 8;
 const SECTORS = ["Road", "Water", "Education", "Health", "Drainage", "Lighting", "Heritage", "Irrigation"];
 
 function downloadCsv(rows: Contract[]) {
-  const head = "Contract,Works,Local level,Ward,Province,District,Contractor,Approved (Rs),Disbursed %,Due,Status";
+  const head = "Contract,Works,Local level,Ward,Province,District,Contractor,Approved (Rs),Paid %,Due,Status";
   const lines = rows.map((c) => {
     const p = palikaById(c.palikaId)!;
     const prov = provinceById(p.provinceId)!;
@@ -99,7 +100,8 @@ export default function Register() {
       if (sector && c.sector !== sector) return false;
       if (status && c.status !== status) return false;
       if (needle) {
-        const hay = `${c.code} ${c.title} ${c.contractor} ${p.name} ${p.district} ${provinceById(p.provinceId)?.name ?? ""}`.toLowerCase();
+        // Place names count too: a former VDC / tole and the ward number are searchable.
+        const hay = `${c.code} ${c.title} ${c.contractor} ${p.name} ${p.district} ${provinceById(p.provinceId)?.name ?? ""} ${c.formerVdc ?? ""} ward ${c.ward}`.toLowerCase();
         if (!hay.includes(needle)) return false;
       }
       return true;
@@ -119,20 +121,20 @@ export default function Register() {
   }
 
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container">
       <div className="page-head">
         <p className="eyebrow">Projects register · FY 2081/82 · All of Nepal</p>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 24, flexWrap: "wrap", marginTop: 8 }}>
           <h1 className="display" style={{ fontSize: 40 }}>All 12,480 contracts, in one place.</h1>
           <p className="muted" style={{ margin: 0, fontSize: 15 }}>Updated the morning after each engineering sign-off.</p>
         </div>
-        <div className="summary-strip">
-          <span>12,480 contracts</span>
-          <span>·</span>
-          <span>{formatRs(NATIONAL.allocatedRs)} approved</span>
-          <span>·</span>
-          <span className="amber">214 behind schedule</span>
-        </div>
+      </div>
+
+      <div className="proof-grid cols-3" style={{ marginTop: 28 }}>
+        <StatTile n="12,480" l="Contracts on record" />
+        <StatTile n={`Rs ${(NATIONAL.allocatedRs / 1e9).toFixed(1)} arba`} l="Approved across Nepal" tone="moss" />
+        <StatTile n={NATIONAL.behindSchedule} l="Behind schedule" tone="ochre" />
       </div>
 
       <form
@@ -156,8 +158,8 @@ export default function Register() {
           <button
             type="button"
             onClick={() => downloadCsv(filtered)}
-            className="text-link"
-            style={{ background: "none", border: 0, cursor: "pointer", fontSize: 14, paddingTop: 12 }}
+            className="btn-soft btn-sm"
+            style={{ marginTop: 4 }}
           >
             Download CSV ↓
           </button>
@@ -192,8 +194,11 @@ export default function Register() {
           </select>
         </div>
       </form>
+      </div>
 
-      <div className="table-wrap" style={{ marginTop: 32 }}>
+      <section className="band band-white tight-top">
+        <div className="container">
+      <div className="table-wrap">
         <table className="data data-fixed">
           <colgroup>
             <col style={{ width: "12%" }} /><col style={{ width: "25%" }} /><col style={{ width: "14%" }} /><col style={{ width: "14%" }} />
@@ -202,7 +207,7 @@ export default function Register() {
           <thead>
             <tr>
               <th>Contract</th><th>Works</th><th>Local level</th><th>Contractor</th>
-              <th>Approved</th><th>Disbursed</th><th>Due</th><th style={{ textAlign: "right" }}>Status</th>
+              <th>Approved</th><th>Paid</th><th>Due</th><th style={{ textAlign: "right" }}>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -246,7 +251,7 @@ export default function Register() {
               <tr>
                 <td colSpan={8} style={{ padding: "32px 0" }}>
                   <span className="muted">No contracts match these filters.</span>{" "}
-                  <button type="button" onClick={clearAll} className="text-link" style={{ background: "none", border: 0, cursor: "pointer", fontSize: 14, padding: 0 }}>
+                  <button type="button" onClick={clearAll} className="btn-ghost btn-sm">
                     Clear all filters
                   </button>
                 </td>
@@ -269,6 +274,8 @@ export default function Register() {
           <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)}>→</button>
         </span>
       </div>
+        </div>
+      </section>
     </main>
   );
 }

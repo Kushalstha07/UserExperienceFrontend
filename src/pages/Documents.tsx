@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PUBLIC_DOCUMENTS, downloadContractsCsv, downloadProvinceBudgetCsv, downloadWardOfficesCsv } from "../data/pages";
 import { DOCUMENTS } from "../data/staff";
+import { fetchPublicDocuments, type PublicDocument } from "../lib/api";
 
 const CATEGORIES = ["All documents", "Agreements", "Measurement books", "Bills and vouchers", "Site photos", "Hearing minutes"] as const;
 
@@ -17,8 +18,41 @@ function categoryOf(kind: string) {
 export default function Documents() {
   const [cat, setCat] = useState<string>("All documents");
   const [q, setQ] = useState("");
+  const [apiDocs, setApiDocs] = useState<PublicDocument[] | null>(null);
+
+  // The ward office decides what is public. When the API is reachable its
+  // visibility is the truth; the bundled library is the offline fallback.
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicDocuments().then((rows) => {
+      if (!cancelled && rows) setApiDocs(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const all = useMemo(() => {
+    if (apiDocs) {
+      const staffOwned = new Set(DOCUMENTS.map((d) => d.title));
+      const fromApi = apiDocs.map((d) => ({
+        title: d.title,
+        code: d.code,
+        contractLabel: d.contractLabel,
+        kind: d.kind,
+        meta: d.meta,
+        published: d.addedDate,
+        pages: d.pages,
+        category: categoryOf(d.kind),
+        source: "Public register",
+      }));
+      const registerOnly = PUBLIC_DOCUMENTS.filter((p) => !staffOwned.has(p.title)).map((d) => ({
+        ...d,
+        category: categoryOf(d.kind),
+        source: "Public register",
+      }));
+      return [...fromApi, ...registerOnly];
+    }
     const pub = PUBLIC_DOCUMENTS.map((d) => ({ ...d, category: categoryOf(d.kind), source: "Public register" }));
     const staffOnly = DOCUMENTS.filter((d) => !PUBLIC_DOCUMENTS.some((p) => p.title === d.title)).map((d) => ({
       title: d.title,
@@ -32,7 +66,7 @@ export default function Documents() {
       source: d.visibility === "PUBLIC" ? "Public register" : "Ward office draft",
     }));
     return [...pub, ...staffOnly.filter((d) => d.source === "Public register")];
-  }, []);
+  }, [apiDocs]);
 
   const counts = useMemo(() => {
     const m = new Map<string, number>();
@@ -50,7 +84,8 @@ export default function Documents() {
   }, [all, cat, q]);
 
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 40 }}>
       <div className="page-head">
         <p className="eyebrow">Documents &amp; open data</p>
         <h1 className="display" style={{ fontSize: 40, marginTop: 8 }}>Every document, downloadable.</h1>
@@ -67,7 +102,10 @@ export default function Documents() {
         </div>
       </div>
 
-      <div className="detail-grid" style={{ marginTop: 36 }}>
+      </div>
+
+      <section className="band band-white tight-top">
+        <div className="container">
         <div>
           <div className="search-combo" style={{ maxWidth: 520 }}>
             <input
@@ -139,7 +177,12 @@ export default function Documents() {
             Showing {filtered.length} of {all.length} public documents. Draft ward-office documents are not listed here.
           </p>
         </div>
+        </div>
+      </section>
 
+      <section className="band band-moss">
+        <div className="container">
+        <div className="detail-grid">
         <div>
           <div className="panel">
             <p className="panel-heading">Open data</p>
@@ -159,13 +202,16 @@ export default function Documents() {
                     {r.label}
                     <span className="muted" style={{ display: "block", fontSize: 12, marginTop: 2 }}>{r.file} · {r.size}</span>
                   </span>
-                  <button type="button" onClick={r.action} className="btn-black" style={{ height: 36, padding: "0 18px", fontSize: 13 }}>
+                  <button type="button" onClick={r.action} className="btn-soft btn-sm">
                     Download
                   </button>
                 </div>
               ))}
             </div>
           </div>
+        </div>
+        <div>
+
 
           <h3 className="panel-heading" style={{ marginTop: 36 }}>How documents become public</h3>
           {[
@@ -186,7 +232,9 @@ export default function Documents() {
             </Link>
           </p>
         </div>
-      </div>
+        </div>
+        </div>
+      </section>
     </main>
   );
 }

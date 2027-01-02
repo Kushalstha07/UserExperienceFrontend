@@ -28,7 +28,8 @@ export default function Hearings() {
   const notices = PUBLISHED_LOG.filter((p) => ["NOTE", "CORRECTION"].includes(p.type)).slice(0, 3);
 
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 48 }}>
       <div className="page-head">
         <p className="eyebrow">Public hearings &amp; notices · In person, on the record</p>
         <h1 className="display" style={{ fontSize: 40, marginTop: 8 }}>Hearings &amp; notices.</h1>
@@ -103,7 +104,10 @@ export default function Hearings() {
         </div>
       </div>
 
-      <section style={{ marginTop: 72 }}>
+      </div>
+
+      <section className="band band-white">
+        <div className="container">
         <p className="eyebrow">Suryabinayak Municipality</p>
         <h2 className="display" style={{ fontSize: 28, marginTop: 8 }}>Hearing days, ward by ward.</h2>
         <div className="table-wrap" style={{ marginTop: 20 }}>
@@ -127,9 +131,11 @@ export default function Hearings() {
             </tbody>
           </table>
         </div>
+      </div>
       </section>
 
-      <section style={{ marginTop: 64 }}>
+      <section className="band band-moss">
+        <div className="container">
         <p className="eyebrow">Recent notices</p>
         <h2 className="display" style={{ fontSize: 28, marginTop: 8 }}>From the ward office.</h2>
         <div style={{ marginTop: 8 }}>
@@ -143,7 +149,9 @@ export default function Hearings() {
             </div>
           ))}
         </div>
+      </div>
       </section>
+      <div className="container" style={{ paddingTop: 32 }}>
 
       <p className="hint" style={{ marginTop: 32 }}>
         For another palika, find its ward offices and hearing days in the{" "}
@@ -151,6 +159,7 @@ export default function Hearings() {
           Ward Explorer →
         </Link>
       </p>
+      </div>
     </main>
   );
 }

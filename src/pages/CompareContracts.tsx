@@ -1,13 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CONTRACTS, paymentsFor } from "../data/contracts";
 import { palikaById } from "../data/palikas";
 import { provinceById } from "../data/provinces";
+import { fetchContract } from "../lib/api";
 import { formatRs, photoSrc } from "../lib/format";
 import type { Contract } from "../data/types";
 
 function paidOf(c: Contract) {
-  return paymentsFor(c).filter((p) => p.status === "PAID").reduce((s, p) => s + p.amountRs, 0);
+  return (c.payments ?? paymentsFor(c)).filter((p) => p.status === "PAID").reduce((s, p) => s + p.amountRs, 0);
 }
 
 function ContractCard({ c, label }: { c: Contract; label: string }) {
@@ -24,7 +25,7 @@ function ContractCard({ c, label }: { c: Contract; label: string }) {
       <div style={{ marginTop: 16 }}>
         <div className="bar"><i style={{ width: `${c.disbursedPct}%`, background: c.status === "behind" ? "var(--amber)" : undefined }} /></div>
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
-          <span className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>{c.disbursedPct}% disbursed</span>
+          <span className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>{c.disbursedPct}% paid</span>
           <span className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>Approved {formatRs(c.approvedRs)}</span>
         </div>
       </div>
@@ -41,7 +42,7 @@ function ContractCard({ c, label }: { c: Contract; label: string }) {
           </div>
         ))}
       </div>
-      <Link to={`/contracts/${c.id}`} className="text-link" style={{ display: "inline-block", marginTop: 14, fontSize: 14, textDecoration: "underline", textUnderlineOffset: 4 }}>
+      <Link to={`/contracts/${c.id}`} className="btn-soft btn-sm" style={{ marginTop: 14 }}>
         Open full record →
       </Link>
     </div>
@@ -53,15 +54,30 @@ export default function CompareContracts() {
   const curated = useMemo(() => CONTRACTS.slice(0, 12), []);
   const [aId, setAId] = useState(params.get("a") ?? "sbm-2079-w7-014");
   const [bId, setBId] = useState(params.get("b") ?? "sbm-2080-w3-221");
+  const [live, setLive] = useState<Record<string, Contract>>({});
 
-  const a = CONTRACTS.find((c) => c.id === aId) ?? curated[0];
-  const b = CONTRACTS.find((c) => c.id === bId) ?? curated[1];
+  // Pull each selected contract's live record so "Paid so far" and the
+  // percentage reflect bills the office has actually paid.
+  useEffect(() => {
+    let cancelled = false;
+    for (const id of [aId, bId]) {
+      fetchContract(id).then((row) => {
+        if (!cancelled && row) setLive((prev) => ({ ...prev, [id]: row }));
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [aId, bId]);
+
+  const a = live[aId] ?? CONTRACTS.find((c) => c.id === aId) ?? curated[0];
+  const b = live[bId] ?? CONTRACTS.find((c) => c.id === bId) ?? curated[1];
   const same = a.id === b.id;
 
   const rows: [string, string, string][] = [
     ["Approved amount", formatRs(a.approvedRs), formatRs(b.approvedRs)],
     ["Paid so far", formatRs(paidOf(a)), formatRs(paidOf(b))],
-    ["Percent disbursed", `${a.disbursedPct}%`, `${b.disbursedPct}%`],
+    ["Percent paid", `${a.disbursedPct}%`, `${b.disbursedPct}%`],
     ["Contractor", a.contractor, b.contractor],
     ["Ward engineer", a.engineer ?? "—", b.engineer ?? "—"],
     ["Agreement date", a.agreementDate ?? "—", b.agreementDate ?? "—"],
@@ -71,7 +87,8 @@ export default function CompareContracts() {
   ];
 
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 48 }}>
       <div className="page-head">
         <p className="eyebrow">Compare contracts</p>
         <h1 className="display" style={{ fontSize: 40, marginTop: 8 }}>Side by side.</h1>
@@ -101,20 +118,26 @@ export default function CompareContracts() {
           </div>
         </div>
       </form>
+      </div>
 
       {same ? (
+        <div className="container">
         <div className="notice result-line" role="status" style={{ marginTop: 32 }}>
           <span className="mono" style={{ color: "var(--amber)" }}>SAME CONTRACT&nbsp;&nbsp;</span>
           You picked the same contract twice. Choose a different second contract to compare.
         </div>
+        </div>
       ) : (
         <>
-          <div className="detail-grid" style={{ marginTop: 40 }}>
+          <div className="container" style={{ marginTop: 40 }}>
+          <div className="detail-grid">
             <ContractCard c={a} label="First contract" />
             <ContractCard c={b} label="Second contract" />
           </div>
+          </div>
 
-          <section style={{ marginTop: 64 }}>
+          <section className="band band-white">
+            <div className="container">
             <h2 className="display" style={{ fontSize: 28 }}>Row by row.</h2>
             <div className="table-wrap" style={{ marginTop: 20 }}>
               <table className="data data-fixed">
@@ -137,18 +160,21 @@ export default function CompareContracts() {
                 </tbody>
               </table>
             </div>
+          </div>
           </section>
 
-          <section className="detail-grid" style={{ marginTop: 56 }}>
+          <section className="band band-moss">
+            <div className="container">
+            <div className="detail-grid">
             <div>
               <p className="eyebrow">Reading the comparison</p>
               <h2 className="display" style={{ fontSize: 28, marginTop: 8 }}>What this means.</h2>
               <p className="muted" style={{ fontSize: 15, lineHeight: 1.7, marginTop: 14 }}>
                 {b.status === "behind"
-                  ? `${b.title} is ${b.behindDays} days behind its due date with ${b.disbursedPct}% disbursed against ${formatRs(b.approvedRs)} approved. Its explanation belongs at the next Ward ${b.ward} public hearing.`
-                  : `${b.title} sits at ${b.disbursedPct}% disbursed against ${formatRs(b.approvedRs)} approved, due ${b.dueDate}.`}
+                  ? `${b.title} is ${b.behindDays} days behind its due date with ${b.disbursedPct}% paid against ${formatRs(b.approvedRs)} approved. Its explanation belongs at the next Ward ${b.ward} public hearing.`
+                  : `${b.title} sits at ${b.disbursedPct}% paid against ${formatRs(b.approvedRs)} approved, due ${b.dueDate}.`}
                 {" "}
-                {a.title} is at {a.disbursedPct}% disbursed against {formatRs(a.approvedRs)} — the larger contract of the two.
+                {a.title} is at {a.disbursedPct}% paid against {formatRs(a.approvedRs)} — the larger contract of the two.
               </p>
             </div>
             <div>
@@ -167,6 +193,8 @@ export default function CompareContracts() {
                   Back to the full register →
                 </Link>
               </div>
+            </div>
+          </div>
             </div>
           </section>
         </>

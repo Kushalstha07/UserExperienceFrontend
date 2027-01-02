@@ -1,9 +1,10 @@
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CONTRACTS } from "../data/contracts";
 import { PALIKAS } from "../data/palikas";
 import { SURYABINAYAK_WARDS, WARD7_OFFICE } from "../data/wards";
 import { QUESTIONS } from "../data/staff";
+import { fetchPublicUpdates, type PublicAnswer } from "../lib/api";
 
 export default function AskOffice() {
   const [name, setName] = useState("");
@@ -13,8 +14,33 @@ export default function AskOffice() {
   const [question, setQuestion] = useState("");
   const [reference, setReference] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [answers, setAnswers] = useState<PublicAnswer[] | null>(null);
 
-  const answered = useMemo(() => QUESTIONS.filter((q) => q.status === "ANSWERED").slice(0, 2), []);
+  // Show the questions the ward office has really answered (live), newest first;
+  // the bundled list is the offline fallback.
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicUpdates().then((r) => {
+      if (!cancelled && r) setAnswers(r.answered);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const answered = useMemo(() => {
+    const source: PublicAnswer[] =
+      answers ??
+      QUESTIONS.filter((q) => q.status === "ANSWERED").map((q) => ({
+        id: q.id,
+        contractCode: q.contractCode,
+        question: q.question,
+        reply: q.reply ?? "",
+        askedDate: q.askedDate,
+        answeredInfo: q.answeredInfo,
+      }));
+    return [...source].sort((x, y) => ((y.answeredInfo ?? y.askedDate) > (x.answeredInfo ?? x.askedDate) ? 1 : -1)).slice(0, 2);
+  }, [answers]);
   const palika = PALIKAS.find((p) => p.id === palikaId);
   const wardOptions = palika ? Array.from({ length: palika.wards }, (_, i) => i + 1) : [1];
   const wardInfo = SURYABINAYAK_WARDS.find((w) => w.ward === Number(ward));
@@ -42,7 +68,7 @@ export default function AskOffice() {
       </div>
 
       <div className="detail-grid" style={{ marginTop: 32 }}>
-        <form className="panel" onSubmit={onSubmit} noValidate>
+        <form className="panel act" onSubmit={onSubmit} noValidate>
           <p className="panel-heading">New question</p>
           <h2 className="display" style={{ fontSize: 24 }}>Where is it about?</h2>
 

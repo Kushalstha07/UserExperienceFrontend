@@ -1,12 +1,11 @@
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
+import { LogoLockup } from "./Logo";
 
 export default function Header() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link to="/" className="wordmark">
-          civic track
-        </Link>
+        <LogoLockup />
         <nav className="main-nav" aria-label="Primary">
           <NavLink
             to="/"
@@ -27,10 +26,10 @@ export default function Header() {
           </NavLink>
         </nav>
         <div className="header-actions">
-          <NavLink to="/contractor-login" className="header-login">
+          <NavLink to="/contractor-login" className="door door-contractor">
             Contractor Login
           </NavLink>
-          <NavLink to="/login" className="header-login">
+          <NavLink to="/login" className="door door-staff">
             Staff Login
           </NavLink>
         </div>

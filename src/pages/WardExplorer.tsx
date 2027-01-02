@@ -101,7 +101,8 @@ export default function WardExplorer() {
   }
 
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 48 }}>
       <div className="page-head">
         <p className="eyebrow">Local level explorer · Province → District → Palika → Ward</p>
         <h1 className="display" style={{ fontSize: 40, marginTop: 8 }}>Find your palika, your ward, your office.</h1>
@@ -117,7 +118,7 @@ export default function WardExplorer() {
               onChange={(e) => setQ(e.target.value)}
               aria-label="Search by province, district, palika or ward"
             />
-            <button className="btn-black" type="submit">Search</button>
+            <button className="btn-soft" type="submit">Search</button>
           </div>
           <div className="hint">e.g. Bagmati · Bhaktapur · Ward 7 · Chitapole</div>
         </form>
@@ -184,7 +185,10 @@ export default function WardExplorer() {
         </div>
       </div>
 
-      <section style={{ marginTop: 80 }}>
+      </div>
+
+      <section className="band band-white">
+        <div className="container">
         <p className="eyebrow">Local levels</p>
         <h2 className="display" style={{ fontSize: 28, marginTop: 8 }}>Palikas across Nepal.</h2>
         <div style={{ marginTop: 28 }}>
@@ -214,9 +218,12 @@ export default function WardExplorer() {
             <p className="muted" style={{ padding: "32px 0" }}>No palikas match this search. Clear the filters above to see all local levels.</p>
           )}
         </div>
+      </div>
       </section>
 
-      <section id="find-ward" className="ask-grid" style={{ paddingBottom: 0 }}>
+      <section id="find-ward" className="band band-brick">
+        <div className="container">
+        <div className="ask-grid">
         <div className="ask-left">
           <p className="eyebrow">Not sure?</p>
           <h2 className="display" style={{ fontSize: 28 }}>Which palika and ward am I in?</h2>
@@ -259,6 +266,8 @@ export default function WardExplorer() {
             <button className="btn-black" type="submit" style={{ width: 150 }}>Find ward office</button>
           </div>
         </form>
+      </div>
+        </div>
       </section>
     </main>
   );

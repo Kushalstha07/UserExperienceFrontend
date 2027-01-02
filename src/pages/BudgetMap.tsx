@@ -38,7 +38,8 @@ export default function BudgetMap() {
   }
 
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 48 }}>
       <div className="page-head">
         <p className="eyebrow">Budget map · FY 2081/82 · All 753 local levels</p>
         <h1 className="display" style={{ fontSize: 40, marginTop: 8 }}>Where the money goes, from Mechi to Mahakali.</h1>
@@ -119,7 +120,10 @@ export default function BudgetMap() {
         </div>
       </div>
 
-      <section style={{ marginTop: 72 }}>
+      </div>
+
+      <section className="band band-white">
+        <div className="container">
         <h2 className="display" style={{ fontSize: 28 }}>Allocation by province.</h2>
         <div className="table-wrap" style={{ marginTop: 28 }}>
           <table className="data data-fixed">
@@ -154,6 +158,7 @@ export default function BudgetMap() {
             </tbody>
           </table>
         </div>
+      </div>
       </section>
     </main>
   );

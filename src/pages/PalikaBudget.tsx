@@ -20,7 +20,8 @@ export default function PalikaBudget() {
   const rows: number[][] = [[1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11]];
 
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 48 }}>
       <div className="page-head">
         <p className="eyebrow">Budget detail · {province.name} · {palika.district} · {palika.name}</p>
         <h1 className="display" style={{ fontSize: 40, marginTop: 8 }}>Suryabinayak budget.</h1>
@@ -95,7 +96,10 @@ export default function PalikaBudget() {
         </div>
       </div>
 
-      <section style={{ marginTop: 72 }}>
+      </div>
+
+      <section className="band band-white">
+        <div className="container">
         <h2 className="display" style={{ fontSize: 28 }}>Allocation by sector.</h2>
         <div className="table-wrap" style={{ marginTop: 24 }}>
           <table className="data data-fixed">
@@ -131,9 +135,11 @@ export default function PalikaBudget() {
             Budget Map →
           </Link>
         </p>
+      </div>
       </section>
 
-      <section style={{ marginTop: 56 }}>
+      <section className="band band-moss">
+        <div className="container">
         <p className="eyebrow">Other local levels</p>
         <h2 className="display" style={{ fontSize: 24, marginTop: 8 }}>Compare spending across palikas.</h2>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16 }}>
@@ -148,6 +154,7 @@ export default function PalikaBudget() {
             </Link>
           ))}
         </div>
+      </div>
       </section>
     </main>
   );

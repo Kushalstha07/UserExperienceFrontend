@@ -15,7 +15,8 @@ export default function WardProfile() {
   const formerVdcAreas = FORMER_VDC_LOOKUP.filter((f) => f.palika.includes("Suryabinayak"));
 
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 48 }}>
       <div className="page-head">
         <p className="eyebrow">Ward profile · Bagmati · Bhaktapur · Suryabinayak</p>
         <h1 className="display" style={{ fontSize: 40, marginTop: 8 }}>Ward 7 — Suryabinayak-Chitapole.</h1>
@@ -80,7 +81,10 @@ export default function WardProfile() {
         </div>
       </div>
 
-      <section style={{ marginTop: 56 }}>
+      </div>
+
+      <section className="band band-white">
+        <div className="container">
         <h2 className="display" style={{ fontSize: 28 }}>Open contracts in Ward 7.</h2>
         <div className="table-wrap" style={{ marginTop: 20 }}>
           <table className="data data-fixed">
@@ -88,7 +92,7 @@ export default function WardProfile() {
               <col style={{ width: "16%" }} /><col style={{ width: "32%" }} /><col style={{ width: "18%" }} /><col style={{ width: "14%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} />
             </colgroup>
             <thead>
-              <tr><th>Contract</th><th>Works</th><th>Approved</th><th>Disbursed</th><th>Due</th><th style={{ textAlign: "right" }}>Status</th></tr>
+              <tr><th>Contract</th><th>Works</th><th>Approved</th><th>Paid</th><th>Due</th><th style={{ textAlign: "right" }}>Status</th></tr>
             </thead>
             <tbody>
               {ward7.map((c) => (
@@ -130,9 +134,11 @@ export default function WardProfile() {
             </tbody>
           </table>
         </div>
+      </div>
       </section>
 
-      <section style={{ marginTop: 56 }}>
+      <section className="band band-moss">
+        <div className="container">
         <h2 className="display" style={{ fontSize: 24 }}>Former VDC areas served.</h2>
         <p className="muted" style={{ margin: "10px 0 0", fontSize: 14, maxWidth: 560 }}>
           Former VDC names stay searchable even though they were dissolved into wards in 2017. Choose an area to
@@ -150,6 +156,7 @@ export default function WardProfile() {
             </Link>
           ))}
         </div>
+      </div>
       </section>
     </main>
   );

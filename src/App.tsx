@@ -2,8 +2,10 @@ import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import Onboarding from "./components/Onboarding";
 import StaffLayout from "./components/StaffLayout";
 import ContractorLayout from "./components/ContractorLayout";
+import { hideSplash } from "./lib/splash";
 import { StaffProvider } from "./staff-context";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
@@ -46,6 +48,11 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  // the first route is on screen: let the splash go
+  useEffect(() => {
+    hideSplash();
+  }, []);
+
   return (
     <>
       <ScrollToTop />
@@ -95,6 +102,7 @@ export default function App() {
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <Footer />
+              <Onboarding />
             </>
           }
         />

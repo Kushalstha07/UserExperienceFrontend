@@ -20,7 +20,8 @@ const SOURCES = [
 
 export default function About() {
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 48 }}>
       <div className="page-head">
         <p className="eyebrow">About CivicTrack · How this record is made</p>
         <h1 className="display" style={{ fontSize: 44, marginTop: 8 }}>Public money, published plainly.</h1>
@@ -41,17 +42,18 @@ export default function About() {
         <span>12,480 contracts · FY 2081/82</span>
       </div>
 
-      <section style={{ marginTop: 64 }}>
+      </div>
+
+      <section className="band band-moss">
+        <div className="container">
         <p className="eyebrow">The record</p>
         <h2 className="display" style={{ fontSize: 32, marginTop: 8 }}>How a bill becomes public.</h2>
         <p className="muted" style={{ margin: "10px 0 0", fontSize: 15 }}>Five steps, each one dated and signed.</p>
-        <div className="rule" style={{ marginTop: 36 }} />
-        <div className="process-grid">
+        <div className="process-grid numbered">
           {STEPS.map((s) => (
             <div className="process-step" key={s.n}>
-              <div className="node" />
+              <div className="node">{s.n}</div>
               <div className="body">
-                <span className="num">{s.n}</span>
                 <span className="t">{s.title}</span>
                 <p className="d">{s.desc}</p>
                 <span className="actor">{s.actor}</span>
@@ -59,9 +61,11 @@ export default function About() {
             </div>
           ))}
         </div>
+      </div>
       </section>
 
-      <section style={{ marginTop: 72 }}>
+      <section className="band band-white">
+        <div className="container">
         <p className="eyebrow">Sources</p>
         <h2 className="display" style={{ fontSize: 28, marginTop: 8 }}>Where every row comes from.</h2>
         <div className="table-wrap" style={{ marginTop: 20 }}>
@@ -83,9 +87,12 @@ export default function About() {
             </tbody>
           </table>
         </div>
+      </div>
       </section>
 
-      <section className="detail-grid" style={{ marginTop: 72 }}>
+      <section className="band band-paper">
+        <div className="container">
+        <div className="detail-grid">
         <div>
           <p className="eyebrow">Rules of the record</p>
           <h2 className="display" style={{ fontSize: 28, marginTop: 8 }}>Never edited. Only corrected.</h2>
@@ -107,7 +114,7 @@ export default function About() {
               ["Amounts", "Nepalese rupees, Indian digit grouping (Rs 1,48,60,000)"],
               ["Dates", "Ball dates as published by the palika (BS, e.g. 2082-02-14)"],
               ["Places", "Province → District → Local level → Ward, with former VDC areas kept searchable"],
-              ["Progress", "Disbursed share of the approved amount, with the due date"],
+              ["Progress", "Share of the approved amount paid so far, with the due date"],
               ["Late work", "Marked in amber with days behind schedule — the only alert colour used"],
             ].map(([k, v]) => (
               <div className="fact-row" key={k}>
@@ -117,9 +124,12 @@ export default function About() {
             ))}
           </div>
         </div>
+      </div>
+        </div>
       </section>
 
-      <section style={{ marginTop: 72 }}>
+      <section className="band band-moss">
+        <div className="container">
         <div className="rule" />
         <div style={{ display: "flex", gap: 28, marginTop: 28, flexWrap: "wrap" }}>
           <Link to="/projects" className="text-link" style={{ textDecoration: "underline", textUnderlineOffset: 4, fontSize: 14 }}>
@@ -144,6 +154,7 @@ export default function About() {
         <p className="hint" style={{ marginTop: 20 }}>
           Public records are published under CC BY 4.0. Last published 2082-02-14, 09:12.
         </p>
+      </div>
       </section>
     </main>
   );

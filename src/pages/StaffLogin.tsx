@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import { LogoLockup } from "../components/Logo";
 import { Link, useNavigate } from "react-router-dom";
 import { apiLogin, setToken } from "../lib/api";
 
@@ -39,6 +40,9 @@ export default function StaffLogin() {
   return (
     <main>
       <div className="login-wrap">
+        <div style={{ marginBottom: 22 }}>
+          <LogoLockup tone="dark" size={26} />
+        </div>
         <p className="eyebrow">Staff login · For every local level</p>
         <h1 className="display" style={{ fontSize: 36, marginTop: 10 }}>Sign in to publish.</h1>
         <p className="muted" style={{ margin: "14px 0 0", fontSize: 15 }}>
@@ -48,7 +52,7 @@ export default function StaffLogin() {
           WARD · MUNICIPALITY · PROVINCE · FEDERAL
         </p>
 
-        <form className="login-panel" onSubmit={onSubmit} noValidate>
+        <form className="login-panel role-staff-panel" onSubmit={onSubmit} noValidate>
           <label className="lab" htmlFor="login-email">Email</label>
           <input
             id="login-email"
@@ -96,7 +100,7 @@ export default function StaffLogin() {
             </button>
           </div>
 
-          <button className="btn-black" type="submit" style={{ width: "100%", height: 48 }}>Sign in</button>
+          <button className="btn-olive" type="submit" style={{ width: "100%", height: 48 }}>Sign in</button>
           <div className="login-note">Sign-ins are logged with device and time.</div>
 
           {error && (

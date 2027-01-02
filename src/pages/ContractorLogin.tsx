@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import { LogoLockup } from "../components/Logo";
 import { Link, useNavigate } from "react-router-dom";
 import { CONTRACTOR } from "../data/contractor";
 import { apiLogin, setToken } from "../lib/api";
@@ -44,6 +45,9 @@ export default function ContractorLogin() {
   return (
     <main>
       <div className="login-wrap">
+        <div style={{ marginBottom: 22 }}>
+          <LogoLockup tone="dark" size={26} />
+        </div>
         <p className="eyebrow">Contractor login · Registered firms only</p>
         <h1 className="display" style={{ fontSize: 36, marginTop: 10 }}>Sign in to your contracts.</h1>
         <p className="muted" style={{ margin: "14px 0 0", fontSize: 15 }}>
@@ -54,7 +58,7 @@ export default function ContractorLogin() {
           CONTRACTORS · SUBMIT PROGRESS · CLAIM BILLS · TRACK PAYMENTS
         </p>
 
-        <form className="login-panel" onSubmit={onSubmit} noValidate>
+        <form className="login-panel role-contractor-panel" onSubmit={onSubmit} noValidate>
           <label className="lab" htmlFor="contractor-email">Company email</label>
           <input
             id="contractor-email"
@@ -102,7 +106,7 @@ export default function ContractorLogin() {
             </button>
           </div>
 
-          <button className="btn-black" type="submit" style={{ width: "100%", height: 48 }}>Sign in</button>
+          <button className="btn-ochre" type="submit" style={{ width: "100%", height: 48 }}>Sign in</button>
           <div className="login-note">Submissions are logged with company, device and time.</div>
 
           {error && (

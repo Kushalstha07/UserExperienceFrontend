@@ -72,18 +72,23 @@ export default function ContractDetail() {
     ["Ward engineer", c.engineer ?? "Ward office"],
     ["Approved", formatRs(c.approvedRs), true],
     ["Paid to date", `${formatRs(paidRs)} · ${c.disbursedPct}%`, true],
-    ["Retainment", `5% (${formatRs(Math.round(c.approvedRs * 0.05))})`, true]
+    ["Retention (held back)", `5% · ${formatRs(Math.round(c.approvedRs * 0.05))}`, true]
   );
 
+  // every step carries the name of who did it, in the colour of their role:
+  // moss for ward staff, ochre for the contractor, espresso for the record itself
+  const paidCount = payments.filter((p) => p.status === "PAID").length;
   const timeline = [
-    { n: "01", title: "Agreement published", date: c.agreementDate ?? "—", actor: "Office of the CAO" },
-    { n: "02", title: "Work measured", date: c.verifiedDate ?? "—", actor: `Engineer, Ward ${c.ward}` },
-    { n: "03", title: "Bills paid", date: `${payments.filter((p) => p.status === "PAID").length} vouchers`, actor: "Accounts Section" },
-    { n: "04", title: "Register updated", date: "2082-02-14", actor: "CivicTrack" },
+    { n: "01", title: "Agreement published", date: c.agreementDate ?? "—", actor: "Office of the CAO", role: "staff" },
+    { n: "02", title: "Bills claimed", date: `${payments.length} bills, with site photos`, actor: c.contractor.replace(/ Pvt\.? Ltd\.?/i, ""), role: "contractor" },
+    { n: "03", title: "Work measured", date: c.verifiedDate ?? "—", actor: c.engineer ?? `Engineer, Ward ${c.ward}`, role: "staff" },
+    { n: "04", title: "Bills paid", date: `${paidCount} vouchers`, actor: "Accounts Section", role: "staff" },
+    { n: "05", title: "Register updated", date: "2082-02-14", actor: "CivicTrack", role: "record" },
   ];
 
   return (
-    <main className="container" style={{ paddingBottom: 40 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 56 }}>
       <div className="page-head" style={{ paddingBottom: 0 }}>
         <p className="crumbs">
           Nepal / <Link to="/budget">{province.name} Province</Link> / {palika.district} District /{" "}
@@ -108,7 +113,7 @@ export default function ContractDetail() {
         </div>
         <div className="bar"><i style={{ width: `${c.disbursedPct}%` }} /></div>
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
-          <span className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>{c.disbursedPct}% disbursed</span>
+          <span className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>{c.disbursedPct}% paid</span>
           <span className="mono" style={{ fontSize: 11, color: "var(--muted)" }}>Approved {formatRs(c.approvedRs)}</span>
         </div>
       </div>
@@ -129,39 +134,6 @@ export default function ContractDetail() {
           </div>
           <p className="hint">4 site photos · verified {c.verifiedDate ?? "2082-01-08"}</p>
 
-          <h2 className="display" style={{ fontSize: 28, marginTop: 48 }}>Payments on this contract</h2>
-          <div className="table-wrap" style={{ marginTop: 20 }}>
-            <table className="data data-fixed" style={{ minWidth: 660 }}>
-              <colgroup>
-                <col style={{ width: "8%" }} /><col style={{ width: "20%" }} /><col style={{ width: "20%" }} />
-                <col style={{ width: "17%" }} /><col style={{ width: "15%" }} /><col style={{ width: "20%" }} />
-              </colgroup>
-              <thead>
-                <tr><th>Bill</th><th>Period</th><th>Amount</th><th>Voucher</th><th>Paid</th><th>Status</th></tr>
-              </thead>
-              <tbody>
-                {payments.map((p) => (
-                  <tr key={p.bill}>
-                    <td className="mono-cell">{p.bill}</td>
-                    <td className="mono-cell">{p.period}</td>
-                    <td className="mono-cell">{p.amountLabel ?? formatRs(p.amountRs)}</td>
-                    <td className="mono-cell">{p.voucher ?? "—"}</td>
-                    <td className="mono-cell">{p.paidDate ?? "—"}</td>
-                    <td>
-                      {p.status === "PAID" ? (
-                        <span className="status">Paid</span>
-                      ) : (
-                        <span className="status status-behind">Under measurement</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="hint" style={{ marginTop: 12 }}>
-            Paid to date {formatRs(paidRs)} of {formatRs(c.approvedRs)} approved.
-          </p>
         </div>
 
         <div>
@@ -185,36 +157,75 @@ export default function ContractDetail() {
             <span className="muted">{c.status === "completed" ? "Completion report · PDF" : "Completion report · Not due yet"}</span>
             <span className="dl">{c.status === "completed" ? "↓" : ""}</span>
           </div>
-          <div style={{ marginTop: 14 }}>
-            <Link to={`/contracts/${c.id}/updates`} className="text-link" style={{ fontSize: 13, textDecoration: "underline", textUnderlineOffset: 4 }}>
-              Full updates log for this contract →
-            </Link>
-            {" · "}
-            <Link to={`/compare?a=${c.id}`} className="text-link" style={{ fontSize: 13, textDecoration: "underline", textUnderlineOffset: 4 }}>
-              Compare with another contract →
-            </Link>
+          <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Link to={`/contracts/${c.id}/updates`} className="btn-soft btn-sm">Updates log →</Link>
+            <Link to={`/compare?a=${c.id}`} className="btn-soft btn-sm">Compare →</Link>
           </div>
         </div>
       </div>
 
-      <section style={{ marginTop: 72 }}>
+      </div>
+      <section className="band band-white tight-top">
+        <div className="container">
+          <h2 className="display" style={{ fontSize: 28, marginTop: 48 }}>Payments on this contract</h2>
+          <div className="table-wrap" style={{ marginTop: 20 }}>
+            <table className="data data-fixed" style={{ minWidth: 660 }}>
+              <colgroup>
+                <col style={{ width: "8%" }} /><col style={{ width: "20%" }} /><col style={{ width: "20%" }} />
+                <col style={{ width: "17%" }} /><col style={{ width: "15%" }} /><col style={{ width: "20%" }} />
+              </colgroup>
+              <thead>
+                <tr><th>Bill</th><th>Period</th><th>Amount</th><th>Voucher</th><th>Paid</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {payments.map((p) => (
+                  <tr key={`${p.bill}-${p.period}`}>
+                    <td className="mono-cell">{p.bill}</td>
+                    <td className="mono-cell">{p.period}</td>
+                    <td className="mono-cell">{p.amountLabel ?? formatRs(p.amountRs)}</td>
+                    <td className="mono-cell">{p.voucher ?? "—"}</td>
+                    <td className="mono-cell">{p.paidDate ?? "—"}</td>
+                    <td>
+                      {p.status === "PAID" ? (
+                        <span className="status">Paid</span>
+                      ) : (
+                        <span className="status status-behind">Being measured</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint" style={{ marginTop: 12 }}>
+            Paid to date {formatRs(paidRs)} of {formatRs(c.approvedRs)} approved.
+          </p>
+        </div>
+      </section>
+
+
+      <section className="band band-moss">
+        <div className="container">
         <h2 className="display" style={{ fontSize: 28 }}>How this contract has moved.</h2>
-        <div className="rule" style={{ marginTop: 32 }} />
-        <div className="timeline-grid">
+        <p className="muted" style={{ margin: "10px 0 0", fontSize: 15 }}>Five steps, each one dated and carrying the name of who did it.</p>
+        <div className="timeline-grid numbered five">
           {timeline.map((s) => (
             <div className="process-step" key={s.n}>
-              <div className="node" />
+              <div className="node">{s.n}</div>
               <div className="body">
-                <span className="num">{s.n}</span>
                 <span className="t">{s.title}</span>
-                <p className="d">{s.date} · {s.actor}</p>
+                <p className="d">{s.date}</p>
+                <span className={`who who-${s.role}`}>{s.actor}</span>
               </div>
             </div>
           ))}
         </div>
+        </div>
       </section>
 
-      <section className="ask-grid">
+      <section className="band band-brick">
+        <div className="container">
+        <div className="ask-grid">
         <div className="ask-left">
           <p className="eyebrow">Ward office</p>
           <h2 className="display" style={{ fontSize: 28 }}>Ask about this contract.</h2>
@@ -266,9 +277,12 @@ export default function ContractDetail() {
             </div>
           </div>
         </div>
+        </div>
+        </div>
       </section>
 
-      <section style={{ paddingBottom: 80 }}>
+      <section className="band band-white">
+        <div className="container">
         <p className="eyebrow">Related contracts</p>
         <div className="related-grid">
           {related.map((r) => {
@@ -280,13 +294,14 @@ export default function ContractDetail() {
                 <div className="work-cap" style={{ marginTop: 0 }}>
                   <span className="t" style={{ fontSize: 15 }}>{r.title} · {palikaShort(rp)} · Ward {r.ward} · {rprov.name}</span>
                   <span className="m" style={{ fontSize: 12 }}>
-                    {r.code} · {formatRs(r.approvedRs)} approved · {r.disbursedPct}% disbursed
+                    {r.code} · {formatRs(r.approvedRs)} approved · {r.disbursedPct}% paid
                   </span>
                   {r.status === "behind" && <span style={{ fontSize: 11, color: "var(--amber)" }}>{r.behindDays} days behind schedule</span>}
                 </div>
               </Link>
             );
           })}
+        </div>
         </div>
       </section>
     </main>

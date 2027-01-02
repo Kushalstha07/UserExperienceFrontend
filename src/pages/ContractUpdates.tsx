@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { contractById } from "../data/contracts";
 import { palikaById } from "../data/palikas";
 import { provinceById } from "../data/provinces";
 import { QUESTIONS, PUBLISHED_LOG, type PublishedEntry } from "../data/staff";
+import { fetchContract, fetchPublicUpdates, type PublicAnswer } from "../lib/api";
 import { formatRs } from "../lib/format";
+import type { Contract } from "../data/types";
 
 const TYPE_LABEL: Record<string, string> = {
   MEASUREMENT: "Measurement",
@@ -19,21 +21,55 @@ const TYPE_LABEL: Record<string, string> = {
 export default function ContractUpdates() {
   const { id } = useParams();
   const [type, setType] = useState("");
-  const c = id ? contractById(id) : undefined;
+  const [apiContract, setApiContract] = useState<Contract | null>(null);
+  const [apiLog, setApiLog] = useState<PublishedEntry[] | null>(null);
+  const [apiAnswers, setApiAnswers] = useState<PublicAnswer[] | null>(null);
+
+  // Read the live record: payments/percentage and whatever the ward office has
+  // published since (bill paid, reply, correction). Bundled data is the offline fallback.
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+    const code = contractById(id)?.code;
+    fetchContract(id).then((row) => {
+      if (!cancelled && row) setApiContract(row);
+    });
+    fetchPublicUpdates(code).then((r) => {
+      if (!cancelled && r) {
+        setApiLog(r.log);
+        setApiAnswers(r.answered);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const c = apiContract ?? (id ? contractById(id) : undefined);
 
   const entries = useMemo<PublishedEntry[]>(() => {
     if (!c) return [];
-    const fromLog = PUBLISHED_LOG.filter((p) => p.code === c.code);
-    const fromQuestions = QUESTIONS.filter((q) => q.contractCode === c.code && q.status === "ANSWERED").map((q) => ({
-      date: q.answeredInfo?.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? q.askedDate,
-      code: q.contractCode,
-      update: `Reply published (${q.id})`,
-      type: "REPLY",
-      by: q.answeredInfo?.split("·")[1]?.trim() ?? "Ward office",
-    }));
-    const merged = [...fromLog, ...fromQuestions.filter((q) => !fromLog.some((l) => l.date === q.date && l.type === q.type))];
+    const fromLog = apiLog ?? PUBLISHED_LOG.filter((p) => p.code === c.code);
+    const apiQa = (apiAnswers ?? []).filter((a) => a.contractCode === c.code);
+    const fromQuestions: PublishedEntry[] = apiAnswers
+      ? apiQa.map((a) => ({
+          date: a.answeredInfo?.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? a.askedDate,
+          code: a.contractCode,
+          update: `Reply published (${a.id})`,
+          type: "REPLY",
+          by: a.answeredInfo?.split("·")[1]?.trim() ?? "Ward office",
+        }))
+      : QUESTIONS.filter((q) => q.contractCode === c.code && q.status === "ANSWERED").map((q) => ({
+          date: q.answeredInfo?.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? q.askedDate,
+          code: q.contractCode,
+          update: `Reply published (${q.id})`,
+          type: "REPLY",
+          by: q.answeredInfo?.split("·")[1]?.trim() ?? "Ward office",
+        }));
+    // The backend writes its own REPLY entries; never show the same reply twice.
+    const merged = [...fromLog, ...fromQuestions.filter((q) => !fromLog.some((l) => l.update === q.update))];
     return merged.sort((x, y) => (x.date < y.date ? 1 : -1));
-  }, [c]);
+  }, [c, apiLog, apiAnswers]);
 
   const filtered = type ? entries.filter((e) => e.type === type) : entries;
   const types = [...new Set(entries.map((e) => e.type))];
@@ -59,7 +95,8 @@ export default function ContractUpdates() {
   const province = provinceById(palika.provinceId)!;
 
   return (
-    <main className="container" style={{ paddingBottom: 96 }}>
+    <main>
+      <div className="container" style={{ paddingBottom: 48 }}>
       <div className="page-head">
         <p className="crumbs">
           <Link to="/projects">Projects</Link> · <Link to={`/contracts/${c.id}`}>{c.code}</Link> · Updates log
@@ -75,7 +112,7 @@ export default function ContractUpdates() {
           <span>·</span>
           <span>Approved {formatRs(c.approvedRs)}</span>
           <span>·</span>
-          <span>{c.disbursedPct}% disbursed</span>
+          <span>{c.disbursedPct}% paid</span>
           <span>·</span>
           <span>Due {c.dueDate}</span>
         </div>
@@ -119,7 +156,10 @@ export default function ContractUpdates() {
         ))}
       </div>
 
-      <section style={{ marginTop: 28 }}>
+      </div>
+
+      <section className="band band-white">
+        <div className="container">
         <h2 className="display" style={{ fontSize: 28 }}>Published entries.</h2>
         <p className="hint" style={{ marginTop: 8 }}>
           {filtered.length} of {entries.length} entries{type ? ` · showing ${TYPE_LABEL[type] ?? type}` : ""}
@@ -148,9 +188,12 @@ export default function ContractUpdates() {
             </p>
           )}
         </div>
+      </div>
       </section>
 
-      <section className="detail-grid" style={{ marginTop: 56 }}>
+      <section className="band band-moss">
+        <div className="container">
+        <div className="detail-grid">
         <div className="panel">
           <p className="panel-heading">Ledger policy</p>
           <h2 className="display" style={{ fontSize: 24 }}>Corrections never edit earlier entries.</h2>
@@ -176,6 +219,8 @@ export default function ContractUpdates() {
               <span className="val" style={{ maxWidth: 340 }}>{v}</span>
             </div>
           ))}
+        </div>
+      </div>
         </div>
       </section>
     </main>

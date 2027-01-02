@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="128" height="128" role="img" aria-label="CivicTrack">
+  <title>CivicTrack</title>
+  <!-- The seal: a civic stamp with a serif C and a signature in its mouth -->
+  <circle cx="16" cy="16" r="16" fill="#9C3D1E"/>
+  <path d="M21.4 9.57A8.4 8.4 0 1 0 21.4 22.43" fill="none" stroke="#FAF6EE" stroke-width="3" stroke-linecap="round"/>
+  <path d="M13.4 16q1.6-2.8 3.2 0t3.2 0" fill="none" stroke="#FAF6EE" stroke-width="2" stroke-linecap="round"/>
+</svg>
